@@ -111,6 +111,20 @@ else()
     target_link_libraries(service_monitor PRIVATE PkgConfig::PQXX)
 endif()
 
+add_executable(endpoint_tests tests/EndpointTests.cpp)
+target_link_libraries(endpoint_tests PRIVATE domain)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(endpoint_tests PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_test(NAME EndpointTests COMMAND endpoint_tests)
+
+add_executable(monitor_service_tests tests/MonitorServiceTests.cpp)
+target_link_libraries(monitor_service_tests PRIVATE service domain)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(monitor_service_tests PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_test(NAME MonitorServiceTests COMMAND monitor_service_tests)
+
 target_link_libraries(service_monitor PRIVATE
     service
     domain
