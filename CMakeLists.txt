@@ -45,15 +45,21 @@ endif()
 target_include_directories(domain PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(domain PRIVATE -Wall -Wextra -Wpedantic)
+endif()
 add_library(ui STATIC
     src/ui/EndpointDialog.cpp
+    src/ui/EndpointTable.cpp
     src/ui/MainWindow.cpp
 )
-endif()
 target_include_directories(ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(ui PRIVATE -Wall -Wextra -Wpedantic)
 endif()
+
+target_link_libraries(ui PUBLIC
+    domain
+    service
+)
 
 if(TARGET fltk::fltk)
     target_link_libraries(ui PUBLIC fltk::fltk)
