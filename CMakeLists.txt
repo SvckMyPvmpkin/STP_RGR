@@ -31,6 +31,7 @@ add_library(ui STATIC
     src/ui/EndpointDialog.cpp
     src/ui/MainWindow.cpp
 )
+endif()
 target_include_directories(ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(ui PRIVATE -Wall -Wextra -Wpedantic)
@@ -44,6 +45,19 @@ else()
     target_include_directories(ui PUBLIC ${FLTK_INCLUDE_DIR} ${FLTK_INCLUDE_DIRS})
     target_link_libraries(ui PUBLIC ${FLTK_LIBRARIES})
 endif()
+
+add_library(service STATIC
+    src/service/MonitorService.cpp
+    src/service/MonitorWorker.cpp
+)
+target_include_directories(service PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(service PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+target_link_libraries(service PUBLIC
+    domain
+    Threads::Threads
+)
 
 add_executable(service_monitor
     src/main.cpp
@@ -73,6 +87,7 @@ else()
 endif()
 
 target_link_libraries(service_monitor PRIVATE
+    service
     domain
     ui
     Threads::Threads
