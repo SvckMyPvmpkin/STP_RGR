@@ -67,6 +67,7 @@ endif()
 add_library(service STATIC
     src/service/MonitorService.cpp
     src/service/MonitorWorker.cpp
+    src/service/TcpHealthChecker.cpp
 )
 target_include_directories(service PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
