@@ -13,6 +13,11 @@ namespace ui {
 
 namespace {
 
+    struct WorkerErrorPayload {
+    MainWindow* window = nullptr;
+    std::string message;
+    };
+
 std::string formatTimePoint(std::chrono::system_clock::time_point tp) {
     const std::time_t tt = std::chrono::system_clock::to_time_t(tp);
     std::tm tm{};

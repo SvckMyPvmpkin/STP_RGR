@@ -79,7 +79,7 @@ void EndpointTable::setEndpoints(std::vector<domain::Endpoint> endpoints) {
     redraw();
 }
 
-std::optional<domain::Endpoint> EndpointTable::selectedEndpoint() const {
+std::optional<domain::Endpoint> EndpointTable::selectedEndpoint() {
     for (int r = 0; r < rows(); ++r) {
         if (row_selected(r) != 0 && static_cast<std::size_t>(r) < endpoints_.size()) {
             return endpoints_[static_cast<std::size_t>(r)];

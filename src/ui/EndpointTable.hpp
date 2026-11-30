@@ -14,7 +14,7 @@ public:
     EndpointTable(int x, int y, int w, int h);
 
     void setEndpoints(std::vector<domain::Endpoint> endpoints);
-    std::optional<domain::Endpoint> selectedEndpoint() const;
+    std::optional<domain::Endpoint> selectedEndpoint();
 
 protected:
     void draw_cell(TableContext context,
