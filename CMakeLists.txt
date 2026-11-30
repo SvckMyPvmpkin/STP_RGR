@@ -19,6 +19,24 @@ if(NOT libpqxx_FOUND)
     pkg_check_modules(PQXX REQUIRED IMPORTED_TARGET libpqxx)
 endif()
 
+add_library(ui STATIC
+    src/ui/EndpointDialog.cpp
+    src/ui/MainWindow.cpp
+)
+target_include_directories(ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(ui PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+if(TARGET fltk::fltk)
+    target_link_libraries(ui PUBLIC fltk::fltk)
+elseif(TARGET fltk)
+    target_link_libraries(ui PUBLIC fltk)
+else()
+    target_include_directories(ui PUBLIC ${FLTK_INCLUDE_DIR} ${FLTK_INCLUDE_DIRS})
+    target_link_libraries(ui PUBLIC ${FLTK_LIBRARIES})
+endif()
+
 add_executable(service_monitor
     src/main.cpp
 )
@@ -47,6 +65,7 @@ else()
 endif()
 
 target_link_libraries(service_monitor PRIVATE
+    ui
     Threads::Threads
     ${CMAKE_DL_LIBS}
 )
