@@ -1,24 +1,61 @@
+#include "repository/DbConfig.hpp"
+#include "repository/PgCheckRecordRepository.hpp"
+#include "repository/PgEndpointRepository.hpp"
+#include "repository/PgIncidentRepository.hpp"
+#include "service/MonitorService.hpp"
+#include "service/MonitorWorker.hpp"
+#include "service/TcpHealthChecker.hpp"
+#include "ui/MainWindow.hpp"
+
 #include <FL/Fl.H>
-#include <pqxx/pqxx>
+#include <FL/fl_ask.H>
 
-#include <cstdlib>
-#include <iostream>
-#include <thread>
+#include <exception>
 
-int main() {
+int main(int argc, char** argv) {
     Fl::lock();
 
-    std::cout << "Service Health Monitor - Stage 0 setup OK\n";
-    std::cout << "FLTK version: "
-              << FL_MAJOR_VERSION << '.'
-              << FL_MINOR_VERSION << '.'
-              << FL_PATCH_VERSION << '\n';
-    std::cout << "libpqxx version: " << PQXX_VERSION << '\n';
-    std::cout << "libpqxx link check: " << pqxx::to_string(42) << '\n';
-    std::cout << "CPU threads: " << std::thread::hardware_concurrency() << '\n';
+    try {
+        const repository::DbConfig config = repository::DbConfig::loadFromEnvAndFile(".env");
 
-    const char* dbHost = std::getenv("DB_HOST");
-    std::cout << "DB_HOST: " << (dbHost ? dbHost : "<not set>") << '\n';
+        repository::PgEndpointRepository endpointRepo(config);
+        repository::PgCheckRecordRepository checkRecordRepo(config);
+        repository::PgIncidentRepository incidentRepo(config);
+        service::TcpHealthChecker healthChecker;
 
-    return 0;
+        service::MonitorService monitorService(
+            endpointRepo,
+            checkRecordRepo,
+            incidentRepo,
+            healthChecker);
+
+        ui::MainWindow* windowPtr = nullptr;
+
+        service::MonitorWorker worker(
+            monitorService,
+            [&windowPtr]() {
+                if (windowPtr != nullptr) {
+                    windowPtr->notifyUpdatedFromWorker();
+                }
+            },
+            [&windowPtr](const std::string& err) {
+                if (windowPtr != nullptr) {
+                    windowPtr->notifyErrorFromWorker(err);
+                }
+            });
+
+        ui::MainWindow mainWindow(monitorService, worker);
+        windowPtr = &mainWindow;
+
+        mainWindow.loadInitialData();
+        worker.start();
+        mainWindow.show(argc, argv);
+
+        const int exitCode = Fl::run();
+        worker.stop();
+        return exitCode;
+    } catch (const std::exception& ex) {
+        fl_alert("Критическая ошибка запуска приложения:\n%s", ex.what());
+        return 1;
+    }
 }
