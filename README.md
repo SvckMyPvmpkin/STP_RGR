@@ -14,7 +14,7 @@
 
 ## 1. Зависимости
 
-- Компилятор с поддержкой **C++20** (GCC 11+, Clang 14+ или MSVC)
+- Компилятор с поддержкой **C++17** (GCC 11+, Clang 14+ или MSVC)
 - **CMake** >= 3.20
 - **FLTK** >= 1.3 (`libfltk1.3-dev`)
 - **PostgreSQL** и библиотека **libpqxx** (`libpqxx-dev`, `libpq-dev`)

@@ -1,0 +1,54 @@
+cmake_minimum_required(VERSION 3.20)
+
+project(service_monitor VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+find_package(Threads REQUIRED)
+
+set(FLTK_SKIP_OPENGL TRUE)
+set(FLTK_SKIP_FORMS TRUE)
+set(FLTK_SKIP_IMAGES TRUE)
+find_package(FLTK REQUIRED)
+
+find_package(libpqxx CONFIG QUIET)
+if(NOT libpqxx_FOUND)
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(PQXX REQUIRED IMPORTED_TARGET libpqxx)
+endif()
+
+add_executable(service_monitor
+    src/main.cpp
+)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(service_monitor PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+target_include_directories(service_monitor PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+
+if(TARGET fltk::fltk)
+    target_link_libraries(service_monitor PRIVATE fltk::fltk)
+elseif(TARGET fltk)
+    target_link_libraries(service_monitor PRIVATE fltk)
+else()
+    target_include_directories(service_monitor PRIVATE ${FLTK_INCLUDE_DIR} ${FLTK_INCLUDE_DIRS})
+    target_link_libraries(service_monitor PRIVATE ${FLTK_LIBRARIES})
+endif()
+
+if(TARGET libpqxx::pqxx)
+    target_link_libraries(service_monitor PRIVATE libpqxx::pqxx)
+else()
+    target_link_libraries(service_monitor PRIVATE PkgConfig::PQXX)
+endif()
+
+target_link_libraries(service_monitor PRIVATE
+    Threads::Threads
+    ${CMAKE_DL_LIBS}
+)
+
+enable_testing()
