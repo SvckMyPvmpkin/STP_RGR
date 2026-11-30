@@ -11,6 +11,13 @@ namespace ui {
 
 namespace {
 
+std::string trim(std::string s) {
+    auto notSpace = [](unsigned char ch) { return std::isspace(ch) == 0; };
+    s.erase(s.begin(), std::find_if(s.begin(), s.end(), notSpace));
+    s.erase(std::find_if(s.rbegin(), s.rend(), notSpace).base(), s.end());
+    return s;
+}
+
 bool isBlank(const std::string& s) {
     return std::all_of(s.begin(), s.end(), [](unsigned char ch) {
         return std::isspace(ch) != 0;
@@ -96,29 +103,20 @@ void EndpointDialog::onCancelClicked(Fl_Widget* /*widget*/, void* userdata) {
 void EndpointDialog::handleSave() {
     try {
         EndpointFormData data;
-        data.name = nameInput_->value() ? nameInput_->value() : "";
-        data.host = hostInput_->value() ? hostInput_->value() : "";
+        data.name = trim(nameInput_->value() ? nameInput_->value() : "");
+        data.host = trim(hostInput_->value() ? hostInput_->value() : "");
 
         if (isBlank(data.name)) {
             throw std::invalid_argument("Введите название сервиса.");
         }
+        if (data.name.size() > 120) {
+            throw std::invalid_argument("Название сервиса не должно превышать 120 символов.");
+        }
         if (isBlank(data.host) || containsWhitespace(data.host)) {
             throw std::invalid_argument("Хост не должен быть пустым или содержать пробелы.");
         }
-
-        data.port = parseIntStrict(portInput_->value(), "Порт");
-        if (data.port < 1 || data.port > 65535) {
-            throw std::invalid_argument("Порт должен быть в диапазоне 1..65535.");
-        }
-
-        data.intervalSec = parseIntStrict(intervalInput_->value(), "Интервал");
-        if (data.intervalSec <= 0) {
-            throw std::invalid_argument("Интервал должен быть больше 0.");
-        }
-
-        data.failureThreshold = parseIntStrict(thresholdInput_->value(), "Порог сбоев");
-        if (data.failureThreshold <= 0) {
-            throw std::invalid_argument("Порог сбоев должен быть больше 0.");
+        if (data.host.size() > 255) {
+            throw std::invalid_argument("Хост не должен превышать 255 символов.");
         }
 
         data.enabled = (enabledCheck_->value() != 0);

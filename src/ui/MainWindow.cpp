@@ -13,10 +13,10 @@ namespace ui {
 
 namespace {
 
-    struct WorkerErrorPayload {
+struct WorkerErrorPayload {
     MainWindow* window = nullptr;
     std::string message;
-    };
+};
 
 std::string formatTimePoint(std::chrono::system_clock::time_point tp) {
     const std::time_t tt = std::chrono::system_clock::to_time_t(tp);
@@ -82,7 +82,8 @@ MainWindow::MainWindow(service::MonitorService& service,
 }
 
 void MainWindow::loadInitialData() {
-    refreshAll();
+    endpointTable_->setEndpoints(service_.listEndpoints());
+    refreshDetails();
 }
 
 void MainWindow::show(int argc, char** argv) {
@@ -94,8 +95,8 @@ void MainWindow::notifyUpdatedFromWorker() {
 }
 
 void MainWindow::notifyErrorFromWorker(const std::string& message) {
-    auto* copy = new std::string(message);
-    Fl::awake(onAwakeError, copy);
+    auto* payload = new WorkerErrorPayload{this, message};
+    Fl::awake(onAwakeError, payload);
 }
 
 void MainWindow::onAwakeUpdate(void* userdata) {
@@ -106,8 +107,11 @@ void MainWindow::onAwakeUpdate(void* userdata) {
 }
 
 void MainWindow::onAwakeError(void* userdata) {
-    std::unique_ptr<std::string> msg(static_cast<std::string*>(userdata));
-    fl_alert("Ошибка фонового мониторинга:\n%s", msg->c_str());
+    std::unique_ptr<WorkerErrorPayload> payload(
+        static_cast<WorkerErrorPayload*>(userdata));
+    if (payload && payload->window != nullptr) {
+        payload->window->setStatusText("Ошибка фонового мониторинга: " + payload->message);
+    }
 }
 
 void MainWindow::onAddClicked(Fl_Widget* /*widget*/, void* userdata) {
