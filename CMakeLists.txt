@@ -19,6 +19,16 @@ if(NOT libpqxx_FOUND)
     pkg_check_modules(PQXX REQUIRED IMPORTED_TARGET libpqxx)
 endif()
 
+add_library(domain STATIC
+    src/domain/Endpoint.cpp
+    src/domain/Incident.cpp
+)
+
+target_include_directories(domain PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(domain PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
 add_executable(service_monitor
     src/main.cpp
 )
@@ -47,6 +57,7 @@ else()
 endif()
 
 target_link_libraries(service_monitor PRIVATE
+    domain
     Threads::Threads
     ${CMAKE_DL_LIBS}
 )
