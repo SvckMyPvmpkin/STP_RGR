@@ -24,6 +24,24 @@ add_library(domain STATIC
     src/domain/Incident.cpp
 )
 
+add_library(repository STATIC
+    src/repository/DbConfig.cpp
+    src/repository/PgEndpointRepository.cpp
+    src/repository/PgCheckRecordRepository.cpp
+    src/repository/PgIncidentRepository.cpp
+)
+
+target_include_directories(repository PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(repository PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+target_link_libraries(repository PUBLIC domain)
+if(TARGET libpqxx::pqxx)
+    target_link_libraries(repository PRIVATE libpqxx::pqxx)
+else()
+    target_link_libraries(repository PRIVATE PkgConfig::PQXX)
+endif()
+
 target_include_directories(domain PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(domain PRIVATE -Wall -Wextra -Wpedantic)
@@ -31,6 +49,7 @@ add_library(ui STATIC
     src/ui/EndpointDialog.cpp
     src/ui/MainWindow.cpp
 )
+endif()
 target_include_directories(ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(ui PRIVATE -Wall -Wextra -Wpedantic)
@@ -74,6 +93,7 @@ endif()
 
 target_link_libraries(service_monitor PRIVATE
     domain
+    repository
     ui
     Threads::Threads
     ${CMAKE_DL_LIBS}
