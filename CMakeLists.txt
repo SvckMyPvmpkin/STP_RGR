@@ -27,6 +27,22 @@ add_library(domain STATIC
 target_include_directories(domain PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(domain PRIVATE -Wall -Wextra -Wpedantic)
+add_library(ui STATIC
+    src/ui/EndpointDialog.cpp
+    src/ui/MainWindow.cpp
+)
+target_include_directories(ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(ui PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+if(TARGET fltk::fltk)
+    target_link_libraries(ui PUBLIC fltk::fltk)
+elseif(TARGET fltk)
+    target_link_libraries(ui PUBLIC fltk)
+else()
+    target_include_directories(ui PUBLIC ${FLTK_INCLUDE_DIR} ${FLTK_INCLUDE_DIRS})
+    target_link_libraries(ui PUBLIC ${FLTK_LIBRARIES})
 endif()
 
 add_executable(service_monitor
@@ -58,6 +74,7 @@ endif()
 
 target_link_libraries(service_monitor PRIVATE
     domain
+    ui
     Threads::Threads
     ${CMAKE_DL_LIBS}
 )
