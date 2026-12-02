@@ -119,6 +119,21 @@ void EndpointDialog::handleSave() {
             throw std::invalid_argument("Хост не должен превышать 255 символов.");
         }
 
+        data.port = parseIntStrict(portInput_->value(), "Порт");
+        if (data.port < 1 || data.port > 65535) {
+            throw std::invalid_argument("Порт должен быть в диапазоне 1..65535.");
+        }
+
+        data.intervalSec = parseIntStrict(intervalInput_->value(), "Интервал");
+        if (data.intervalSec <= 0) {
+            throw std::invalid_argument("Интервал должен быть больше 0.");
+        }
+
+        data.failureThreshold = parseIntStrict(thresholdInput_->value(), "Порог сбоев");
+        if (data.failureThreshold <= 0) {
+            throw std::invalid_argument("Порог сбоев должен быть больше 0.");
+        }
+
         data.enabled = (enabledCheck_->value() != 0);
         result_ = std::move(data);
         accepted_ = true;
